@@ -1,0 +1,16 @@
+[Unit]
+Description=Auntiedote Queue Worker
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/rswfire/www/auntiedote
+# Renders (Intervention Image + S3 up/download) can run for a while on large
+# batches. --timeout guards a single job; --max-time recycles the worker
+# hourly. --tries=3 lets a render retry through a transient S3 hiccup before
+# landing in failed_jobs.
+ExecStart=/usr/bin/php /home/rswfire/www/auntiedote/artisan queue:work --sleep=3 --tries=3 --queue=default --max-time=3600 --timeout=300
+Restart=always
+
+[Install]
+WantedBy=default.target
